@@ -1,0 +1,19 @@
+name: Public demo checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Verify public build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Check scripts and bundled dependency
+        run: |
+          for script in src/*.js; do node --check "$script"; done
+          npm ci --ignore-scripts --no-fund
+          npm audit --audit-level=low
+          cmp node_modules/three/build/three.min.js vendor/three.min.js
